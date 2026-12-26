@@ -6,14 +6,14 @@
 
 ## 單一執行檔（不需要 Python）
 
-執行檔不在原始碼內，請先依下方「重新打包」產生到 `dist/`。產生後可複製到沒有 Python 的電腦使用。
+從 [Releases](https://github.com/marktsai0316/PcAiCapDetecter/releases/latest) 下載：
 
-- Windows 10/11 64 位元：雙擊 `dist/pcaicap-windows-x64.exe`，完成後會自動開啟 HTML 報告
+- Windows 10/11 64 位元：雙擊 `pcaicap-windows-x64.exe`，完成後會自動開啟 HTML 報告
 - Linux x86_64（glibc）：`chmod +x pcaicap-linux-x64 && ./pcaicap-linux-x64`
 
 下方所有參數都能用，例如 `pcaicap-windows-x64.exe --quant Q8_0`。
 
-重新打包（需要網路，工具會裝在暫時環境，用完即刪）：
+自行打包到 `dist/`（需要網路，工具會裝在暫時環境，用完即刪）：
 
 ```
 python build.py                         # 在 Windows 產生 Windows 版

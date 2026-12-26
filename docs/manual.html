@@ -152,6 +152,7 @@ summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
 <section id="start">
 <h2>快速開始</h2>
+<p>先從 <a href="https://github.com/marktsai0316/PcAiCapDetecter/releases/latest">GitHub Releases</a> 下載適合你系統的執行檔。</p>
 <h3>Windows</h3>
 <ol>
   <li>先關閉瀏覽器、遊戲等大量占用資源的程式，實測結果會比較準。</li>
@@ -165,7 +166,6 @@ summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 ./pcaicap-linux-x64 --html report.html</code></pre>
 <p>或使用 Python：</p>
 <pre><code>sh check.sh</code></pre>
-<p>還沒有執行檔的話，請看<a href="#build">打包執行檔</a>。</p>
 </section>
 
 <section id="report">
@@ -257,7 +257,7 @@ summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
 <section id="build">
 <h2>打包執行檔</h2>
-<p>執行檔不在原始碼內，需要自行打包。過程需要網路，打包工具會裝在暫時環境，用完即刪。結果會放在 <code>dist</code> 資料夾。</p>
+<p>一般使用者直接下載即可，修改過原始碼時才需要自行打包。過程需要網路，打包工具會裝在暫時環境，用完即刪。結果會放在 <code>dist</code> 資料夾。</p>
 <h3>在 Windows 產生 Windows 版</h3>
 <pre><code>python build.py</code></pre>
 <h3>在 Linux 產生 Linux 版</h3>
