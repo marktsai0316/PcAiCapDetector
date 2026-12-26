@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PC AI 模型評估工具：介紹與使用手冊</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f6f8f7;--panel:#fff;--ink:#17231f;--muted:#586862;--line:#d5deda;
+  --accent:#0b6e5b;--accent-soft:#dcefe9;--code:#eaf0ed;
+  --good:#16794a;--ok:#2766b3;--slow:#94600a;--bad:#b23a33;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#101715;--panel:#18211e;--ink:#e4ece9;--muted:#9cada7;--line:#2e3b37;
+  --accent:#5cc9ae;--accent-soft:#1c3a33;--code:#212d29;
+  --good:#5fce93;--ok:#7fb2f0;--slow:#e0ac52;--bad:#f0877f;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1.5rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.layout{display:grid;grid-template-columns:14rem minmax(0,50rem);gap:4rem;max-width:72rem;margin:0 auto;padding:3rem 1.5rem 5rem}
+nav{position:sticky;top:3rem;align-self:start;font-size:.94rem}
+nav strong{display:block;margin:0 0 .35rem;color:var(--muted);font-weight:600}
+nav ul{list-style:none;margin:0 0 1.5rem;padding:0;border-left:2px solid var(--line)}
+nav a{display:block;padding:.22rem 0 .22rem 1rem;color:var(--ink);text-decoration:none}
+nav a:hover{color:var(--accent);box-shadow:-2px 0 0 var(--accent)}
+h1{font-size:clamp(1.9rem,4.5vw,2.7rem);line-height:1.25;margin:0 0 1rem;text-wrap:balance}
+h2{font-size:1.55rem;line-height:1.35;margin:4rem 0 1rem;padding-top:1.5rem;border-top:1px solid var(--line)}
+h3{font-size:1.12rem;margin:2rem 0 .5rem}
+p,ul,ol{margin:.7rem 0}
+li{margin:.3rem 0}
+.lead{font-size:1.15rem;color:var(--muted);margin:0 0 1.5rem}
+code{font-family:"Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace;font-size:.9em;background:var(--code);padding:.1em .35em;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--code);padding:.9rem 1.1rem;border-radius:8px;overflow-x:auto;line-height:1.6;margin:.8rem 0}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.scroll{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.55rem .9rem .55rem 0;border-bottom:1px solid var(--line)}
+thead th{color:var(--muted);font-weight:600;white-space:nowrap}
+.nw{white-space:nowrap}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.good,.ok,.slow,.bad{font-weight:700;white-space:nowrap}
+.good{color:var(--good)}.ok{color:var(--ok)}.slow{color:var(--slow)}.bad{color:var(--bad)}
+.note{background:var(--accent-soft);padding:.9rem 1.2rem;border-radius:8px;margin:1.2rem 0}
+.note p{margin:0}
+figure{margin:2rem 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1.4rem 1.5rem}
+figcaption{font-weight:700;margin-bottom:.2rem}
+figure>p{color:var(--muted);font-size:.93rem;margin:.2rem 0 1rem}
+.bars{position:relative}
+.bar{display:grid;grid-template-columns:9.5rem 1fr;align-items:center;font-size:.92rem;height:2.1rem}
+.track{position:relative;height:1.15rem}
+.fill{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0;width:calc(var(--v)/50*100%)}
+.fill.over{background:var(--bad)}
+.track b{position:absolute;top:50%;transform:translateY(-50%);left:calc(var(--v)/50*100% + .5rem);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:.86rem;background:var(--panel);padding:0 .2rem;z-index:1}
+.limit{position:absolute;top:0;bottom:0;left:calc(9.5rem + (100% - 9.5rem)*25.4/50);border-left:2px dashed var(--ink)}
+.limit-label{margin:.5rem 0 0 calc(9.5rem + (100% - 9.5rem)*25.4/50);font-size:.86rem;padding-left:.4rem}
+details{border-bottom:1px solid var(--line);padding:.7rem 0}
+summary{cursor:pointer;font-weight:600}
+summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (max-width:860px){
+  .layout{display:block;padding-top:2rem}
+  nav{position:static;margin-bottom:2.5rem}
+}
+@media (max-width:520px){
+  .bar{grid-template-columns:6.6rem 1fr;font-size:.82rem}
+  .limit{left:calc(6.6rem + (100% - 6.6rem)*25.4/50)}
+  .limit-label{margin-left:0;padding-left:0}
+  figure{padding:1.1rem}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{
+  :root{--bg:#fff;--panel:#fff;--ink:#000;--muted:#444}
+  nav{display:none}.layout{display:block;padding:0}
+  figure,tr,pre{break-inside:avoid}h2,h3{break-after:avoid}
+  .fill{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav aria-label="目錄">
+  <strong>軟體介紹</strong>
+  <ul>
+    <li><a href="#intro">這是什麼</a></li>
+    <li><a href="#features">主要功能</a></li>
+    <li><a href="#requirements">系統需求</a></li>
+  </ul>
+  <strong>使用手冊</strong>
+  <ul>
+    <li><a href="#start">快速開始</a></li>
+    <li><a href="#report">看懂報告</a></li>
+    <li><a href="#options">參數與範例</a></li>
+    <li><a href="#models">自訂模型清單</a></li>
+    <li><a href="#build">打包執行檔</a></li>
+  </ul>
+  <strong>參考資料</strong>
+  <ul>
+    <li><a href="#method">判斷依據</a></li>
+    <li><a href="#quant">量化格式</a></li>
+    <li><a href="#limits">使用限制</a></li>
+    <li><a href="#faq">常見問題</a></li>
+  </ul>
+</nav>
+
+<main>
+<section id="intro">
+<h1>這台電腦能跑多大的 AI 模型？</h1>
+<p class="lead">PC AI 模型評估工具會檢查你的硬體，估算能在本機執行哪些語言模型、大約多快。</p>
+<p>下載一個 AI 模型動輒 5 到 40 GB，裝好才發現跑不動很浪費時間。這個工具讓你在下載之前就知道結果：它讀取 CPU、記憶體、顯示卡和硬碟的規格，實測記憶體頻寬，再逐一比對內建的 14 個模型。</p>
+
+<figure>
+<figcaption>例：一台 32 GB 記憶體、沒有獨立顯卡的電腦</figcaption>
+<p>各模型需要的記憶體（Q4_K_M 量化，上下文 4096 token）</p>
+<div class="bars">
+  <div class="bar"><span>Llama 3.2 3B</span><span class="track" style="--v:3.1"><span class="fill"></span><b>3.1 GiB</b></span></div>
+  <div class="bar"><span>Qwen3 8B</span><span class="track" style="--v:6.0"><span class="fill"></span><b>6.0 GiB</b></span></div>
+  <div class="bar"><span>Qwen3 14B</span><span class="track" style="--v:9.9"><span class="fill"></span><b>9.9 GiB</b></span></div>
+  <div class="bar"><span>Qwen3 32B</span><span class="track" style="--v:20.5"><span class="fill"></span><b>20.5</b></span></div>
+  <div class="bar"><span>Llama 3.3 70B</span><span class="track" style="--v:42.4"><span class="fill over"></span><b>42.4</b></span></div>
+  <div class="limit" aria-hidden="true"></div>
+</div>
+<p class="limit-label">虛線：可用上限 25.4 GiB</p>
+</figure>
+<p>放得下只是第一關。同一台電腦上，32B 模型雖然放得下，每秒卻只能產生約 1 個 token，實際上無法使用。所以工具會同時評估<strong>容量</strong>與<strong>速度</strong>。</p>
+</section>
+
+<section id="features">
+<h2>主要功能</h2>
+<ul>
+  <li><strong>自動偵測硬體：</strong>CPU 核心數與指令集、記憶體總量與可用量、顯示卡與顯存、硬碟剩餘空間。</li>
+  <li><strong>實測記憶體頻寬：</strong>頻寬是用 CPU 跑模型時的主要瓶頸，實測比套用規格表準確。</li>
+  <li><strong>三種執行方式：</strong>依序評估全部放進 GPU、GPU 與 CPU 分擔、只用 CPU。</li>
+  <li><strong>具體建議：</strong>指出建議上限、速度瓶頸，以及目前是否要先釋放記憶體或硬碟空間。</li>
+  <li><strong>三種輸出：</strong>終端機文字、HTML 報告、供其他程式讀取的 JSON。</li>
+</ul>
+<div class="note"><p><strong>隱私：</strong>評估過程只讀取硬體資訊，不會連網或上傳資料，也不需要管理員權限。</p></div>
+</section>
+
+<section id="requirements">
+<h2>系統需求</h2>
+<div class="scroll"><table>
+<thead><tr><th>使用方式</th><th>Windows</th><th>Linux</th></tr></thead>
+<tbody>
+<tr><th class="nw">單一執行檔</th><td>Windows 10/11 64 位元，不需要 Python</td><td>x86_64、glibc 2.17 以上，不需要 Python（不支援 Alpine）</td></tr>
+<tr><th class="nw">以 Python 執行</th><td colspan="2">Python 3.8 以上，不必安裝其他套件</td></tr>
+</tbody></table></div>
+<p>不支援 macOS。要讀取 NVIDIA 顯卡的顯存，需要已安裝 NVIDIA 驅動程式。</p>
+</section>
+
+<section id="start">
+<h2>快速開始</h2>
+<h3>Windows</h3>
+<ol>
+  <li>先關閉瀏覽器、遊戲等大量占用資源的程式，實測結果會比較準。</li>
+  <li>雙擊 <code>pcaicap-windows-x64.exe</code>；已安裝 Python 的話，也可以雙擊 <code>check.bat</code>。</li>
+  <li>等待幾秒，HTML 報告會自動開啟。</li>
+  <li>看完後在黑色視窗按 Enter 關閉（<code>check.bat</code> 按任意鍵）。</li>
+</ol>
+<p>報告會存成執行檔旁邊的 <code>report.html</code>，再次執行會覆蓋。如果該資料夾不能寫入，會改存到暫存資料夾的 <code>pcaicap-report.html</code>。</p>
+<h3>Linux</h3>
+<pre><code>chmod +x pcaicap-linux-x64
+./pcaicap-linux-x64 --html report.html</code></pre>
+<p>或使用 Python：</p>
+<pre><code>sh check.sh</code></pre>
+<p>還沒有執行檔的話，請看<a href="#build">打包執行檔</a>。</p>
+</section>
+
+<section id="report">
+<h2>看懂報告</h2>
+<h3>結論</h3>
+<ul>
+  <li><strong>建議上限：</strong>能達到「順暢」以上的最大模型。日常使用從這裡開始選。</li>
+  <li><strong>勉強可用上限：</strong>能達到「偏慢」以上的最大模型。適合不急著要答案的工作。</li>
+</ul>
+<h3>評價</h3>
+<div class="scroll"><table>
+<thead><tr><th>評價</th><th>token／秒</th><th>實際感受</th></tr></thead>
+<tbody>
+<tr><td class="good">流暢</td><td class="num">20 以上</td><td>比閱讀速度快，幾乎不用等</td></tr>
+<tr><td class="ok">順暢</td><td class="num">8～20</td><td>大致跟得上閱讀速度，適合日常對話</td></tr>
+<tr><td class="slow">偏慢</td><td class="num">3～8</td><td>看得出逐字出現，需要耐心</td></tr>
+<tr><td class="bad">太慢</td><td class="num">3 以下</td><td>一段回答可能要等好幾分鐘</td></tr>
+<tr><td class="bad">放不下</td><td>－</td><td>記憶體不足，無法執行</td></tr>
+</tbody></table></div>
+<p>token 是模型處理文字的單位，一個中文字大約是 1 個 token，會因模型而異。</p>
+<h3>欄位</h3>
+<div class="scroll"><table>
+<thead><tr><th>欄位</th><th>意義</th></tr></thead>
+<tbody>
+<tr><th class="nw">量化</th><td>模型的壓縮格式。「原生」表示採用官方提供的單一版本，不受 <code>--quant</code> 影響。</td></tr>
+<tr><th class="nw">下載大小</th><td>模型檔案大小，也就是會占用的硬碟空間。</td></tr>
+<tr><th class="nw">需要記憶體</th><td>執行時的總需求，包含上下文所需的空間。</td></tr>
+<tr><th class="nw">執行方式</th><td><code>GPU</code> 最快；<code>GPU+CPU</code> 會標示放在 GPU 的比例；<code>CPU</code> 最慢。</td></tr>
+<tr><th class="nw">估計速度</th><td>預期範圍，不是實測值。</td></tr>
+<tr><th class="nw">備註</th><td>「需釋放記憶體」：關閉其他程式後才跑得動。「磁碟空間不足」：指定的位置放不下模型檔。</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="options">
+<h2>參數與範例</h2>
+<p>以下以 Windows 執行檔示範。Linux 請換成 <code>./pcaicap-linux-x64</code>；用 Python 執行則換成 <code>python -m pcaicap</code>。</p>
+<div class="scroll"><table>
+<thead><tr><th>參數</th><th>說明</th><th>預設</th></tr></thead>
+<tbody>
+<tr><td class="nw"><code>--quant 格式</code></td><td>量化格式：<code>Q4_K_M</code>、<code>Q5_K_M</code>、<code>Q6_K</code>、<code>Q8_0</code>、<code>F16</code></td><td class="nw">Q4_K_M</td></tr>
+<tr><td class="nw"><code>--context 數字</code></td><td>上下文長度（token），越長越占記憶體</td><td>4096</td></tr>
+<tr><td class="nw"><code>--params 數字</code></td><td>只評估指定大小的模型，單位為十億參數</td><td class="nw">內建清單</td></tr>
+<tr><td class="nw"><code>--models 檔案</code></td><td>使用自訂的模型清單</td><td class="nw">內建清單</td></tr>
+<tr><td class="nw"><code>--path 位置</code></td><td>打算存放模型的位置，用來檢查硬碟空間</td><td>家目錄</td></tr>
+<tr><td class="nw"><code>--html 檔案</code></td><td>另存 HTML 報告</td><td>不存檔</td></tr>
+<tr><td class="nw"><code>--json</code></td><td>改為輸出 JSON</td><td>關閉</td></tr>
+<tr><td class="nw"><code>--no-bench</code></td><td>略過頻寬實測，改以 25 GB/s 計算</td><td>關閉</td></tr>
+<tr><td class="nw"><code>--ram-bandwidth 數字</code></td><td>手動指定記憶體頻寬（GB/s）</td><td>實測</td></tr>
+</tbody></table></div>
+
+<h3>想用更高品質的格式</h3>
+<pre><code>.\pcaicap-windows-x64.exe --quant Q8_0</code></pre>
+<h3>想處理長文件</h3>
+<pre><code>.\pcaicap-windows-x64.exe --context 32768</code></pre>
+<h3>模型不在清單內，只知道是 13B</h3>
+<pre><code>.\pcaicap-windows-x64.exe --params 13</code></pre>
+<h3>打算把模型放在 D 槽</h3>
+<pre><code>.\pcaicap-windows-x64.exe --path D:\models</code></pre>
+<h3>升級前試算：記憶體換成頻寬 70 GB/s 會怎樣</h3>
+<pre><code>.\pcaicap-windows-x64.exe --ram-bandwidth 70</code></pre>
+<h3>交給其他程式處理</h3>
+<pre><code>.\pcaicap-windows-x64.exe --json &gt; result.json</code></pre>
+<p>JSON 的主要欄位是 <code>info</code>（硬體）、<code>capacity</code>（可用資源）、<code>results</code>（各模型結果）與 <code>summary</code>（結論）。結束代碼：0 為成功，1 為執行錯誤，2 為參數錯誤。</p>
+</section>
+
+<section id="models">
+<h2>自訂模型清單</h2>
+<p>建立一個 JSON 檔，再用 <code>--models</code> 指定：</p>
+<pre><code>[
+  {"name": "Qwen3 8B", "params_b": 8.191,
+   "layers": 36, "kv_heads": 8, "head_dim": 128},
+  {"name": "Qwen3 30B-A3B (MoE)", "params_b": 30.532, "active_b": 3.3,
+   "layers": 48, "kv_heads": 4, "head_dim": 128}
+]</code></pre>
+<pre><code>.\pcaicap-windows-x64.exe --models my-models.json</code></pre>
+<p>數值可以從模型在 Hugging Face 的 <code>config.json</code> 查到：</p>
+<div class="scroll"><table>
+<thead><tr><th>欄位</th><th>必填</th><th>對應來源</th></tr></thead>
+<tbody>
+<tr><td><code>name</code></td><td>是</td><td>顯示名稱</td></tr>
+<tr><td><code>params_b</code></td><td>是</td><td>參數量，單位為十億</td></tr>
+<tr><td><code>layers</code></td><td>是</td><td><code>num_hidden_layers</code></td></tr>
+<tr><td><code>kv_heads</code></td><td>是</td><td><code>num_key_value_heads</code></td></tr>
+<tr><td><code>head_dim</code></td><td>是</td><td><code>head_dim</code>；沒有時用 <code>hidden_size ÷ num_attention_heads</code></td></tr>
+<tr><td><code>active_b</code></td><td>否</td><td>MoE 模型每次啟用的參數量，單位為十億</td></tr>
+<tr><td><code>fixed_size_gb</code></td><td>否</td><td>只有單一官方版本時，直接填檔案大小（GB）</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="build">
+<h2>打包執行檔</h2>
+<p>執行檔不在原始碼內，需要自行打包。過程需要網路，打包工具會裝在暫時環境，用完即刪。結果會放在 <code>dist</code> 資料夾。</p>
+<h3>在 Windows 產生 Windows 版</h3>
+<pre><code>python build.py</code></pre>
+<h3>在 Linux 產生 Linux 版</h3>
+<pre><code>uv run --python 3.12 build.py</code></pre>
+<p>需要先安裝 <a href="https://docs.astral.sh/uv/">uv</a> 和 binutils。若改用系統內建的 Python 打包，檔案通常無法在較舊的發行版執行。</p>
+</section>
+
+<section id="method">
+<h2>判斷依據</h2>
+<h3>第一關：放不放得下</h3>
+<pre><code>需要記憶體 = 權重 + KV 快取 + 0.8 GiB
+權重       = 參數量 × 每參數位元數 ÷ 8
+KV 快取    = 2 × 層數 × KV heads × head 維度 × 2 bytes × 上下文長度</code></pre>
+<p>KV 快取是模型用來記住對話內容的空間。顯存以總量的 93% 計；系統記憶體會保留 20%（最少 2、最多 8 GiB）給作業系統。</p>
+<h3>第二關：跑得多快</h3>
+<pre><code>token/秒 = 頻寬 × 效率 ÷ 每個 token 要讀取的權重</code></pre>
+<p>模型每產生一個 token，都要把用到的權重讀過一遍，所以速度主要取決於頻寬。</p>
+<ul>
+  <li><strong>記憶體頻寬：</strong>當場實測。</li>
+  <li><strong>顯存頻寬：</strong>依顯卡型號查表；查不到時以 200 GB/s 計，並在報告中註明。</li>
+  <li><strong>效率：</strong>CPU 為 0.80，GPU 為 0.60，MoE 再乘 0.70。這些是經驗值。</li>
+  <li><strong>CPU 運算能力：</strong>另設上限，不支援 AVX2 的 CPU 會大幅降低。</li>
+</ul>
+<p>MoE（混合專家）模型每次只啟用一小部分參數，因此會比同樣大小的一般模型快很多，但仍需要完整的記憶體容量。</p>
+</section>
+
+<section id="quant">
+<h2>量化格式</h2>
+<p>量化是把模型的數字壓縮成較少的位元，讓檔案變小、速度變快，代價是準確度略降。以 Qwen3 8B 為例：</p>
+<div class="scroll"><table>
+<thead><tr><th>格式</th><th>每參數位元數</th><th>檔案大小</th><th>適合情況</th></tr></thead>
+<tbody>
+<tr><td><code>Q4_K_M</code></td><td class="num">4.91</td><td class="num">5.0 GB</td><td>多數情況的首選</td></tr>
+<tr><td><code>Q5_K_M</code></td><td class="num">5.71</td><td class="num">5.8 GB</td><td>記憶體稍有餘裕</td></tr>
+<tr><td><code>Q6_K</code></td><td class="num">6.57</td><td class="num">6.7 GB</td><td>寫程式、數學等對誤差敏感的工作</td></tr>
+<tr><td><code>Q8_0</code></td><td class="num">8.51</td><td class="num">8.7 GB</td><td>3B 以下的小模型，或顯存充足</td></tr>
+<tr><td><code>F16</code></td><td class="num">16</td><td class="num">16.4 GB</td><td>原始品質，一般使用不需要</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="limits">
+<h2>使用限制</h2>
+<ul>
+  <li>速度是公式估算，沒有實際執行模型，也還沒有用真實模型校正。請當成選型參考，不是效能保證。</li>
+  <li>獨立顯卡的偵測與計算目前只用模擬資料測試過，尚未在實機驗證。</li>
+  <li>對話很長時速度會再下降；用 CPU 處理很長的提示詞，開始回答前也要多等一段時間。</li>
+  <li>內顯一律視為使用系統記憶體，不計算加速效果，包括 Ryzen AI Max 這類大型內顯。</li>
+  <li>多張顯卡會合計顯存，速度以最慢的一張計。</li>
+  <li>只評估文字生成，不包含圖片、影片生成或模型訓練。</li>
+</ul>
+</section>
+
+<section id="faq">
+<h2>常見問題</h2>
+<details><summary>Windows 顯示「已保護您的電腦」，可以執行嗎？</summary>
+<p>執行檔沒有數位簽章，所以可能出現 SmartScreen 警告。只有在確定檔案來源可信時，才選「其他資訊」再選「仍要執行」。不放心的話，可以自己從原始碼打包，或直接用 Python 執行。</p></details>
+<details><summary>每次執行的速度數字為什麼不一樣？</summary>
+<p>記憶體頻寬是當場實測，其他程式忙碌時會偏低。關閉它們後再執行一次即可。</p></details>
+<details><summary>報告說「讀不到顯存容量」怎麼辦？</summary>
+<p>通常是顯卡驅動程式沒有安裝好。NVIDIA 顯卡可以在終端機執行 <code>nvidia-smi</code>，有顯示顯卡資訊才算正常。</p></details>
+<details><summary>在 WSL 執行，記憶體為什麼比較少？</summary>
+<p>WSL 只能看到 Windows 分配給它的記憶體。要評估整台電腦，請在 Windows 執行。</p></details>
+<details><summary>想讓模型跑得更快，該升級什麼？</summary>
+<p>優先考慮 12 GB 以上顯存的獨立顯卡，因為顯存頻寬通常是系統記憶體的好幾倍。只增加記憶體容量可以放更大的模型，但不會明顯變快。</p></details>
+<details><summary>這個工具會幫我安裝模型嗎？</summary>
+<p>不會，它只負責評估。選好模型後，可以用 Ollama、LM Studio 或 llama.cpp 等軟體下載並執行。</p></details>
+</section>
+</main>
+</div>
+</body>
+</html>
