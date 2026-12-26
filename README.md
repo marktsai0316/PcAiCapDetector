@@ -75,3 +75,7 @@ python -m pcaicap --json                # 給其他程式使用
 ```
 python -m unittest discover tests
 ```
+
+## 授權
+
+本專案採用 [MIT 授權條款](LICENSE)。
