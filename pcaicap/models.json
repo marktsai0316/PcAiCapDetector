@@ -1,0 +1,16 @@
+[
+  {"name": "Qwen3 0.6B",            "params_b": 0.752,   "layers": 28, "kv_heads": 8,  "head_dim": 128},
+  {"name": "Llama 3.2 3B",          "params_b": 3.213,   "layers": 28, "kv_heads": 8,  "head_dim": 128},
+  {"name": "Qwen3 4B",              "params_b": 4.022,   "layers": 36, "kv_heads": 8,  "head_dim": 128},
+  {"name": "Llama 3.1 8B",          "params_b": 8.030,   "layers": 32, "kv_heads": 8,  "head_dim": 128},
+  {"name": "Qwen3 8B",              "params_b": 8.191,   "layers": 36, "kv_heads": 8,  "head_dim": 128},
+  {"name": "Phi-4 14B",             "params_b": 14.660,  "layers": 40, "kv_heads": 10, "head_dim": 128},
+  {"name": "Qwen3 14B",             "params_b": 14.768,  "layers": 40, "kv_heads": 8,  "head_dim": 128},
+  {"name": "gpt-oss 20B (MoE)",     "params_b": 20.915,  "layers": 24, "kv_heads": 8,  "head_dim": 64,  "active_b": 3.6, "fixed_size_gb": 12.11},
+  {"name": "Mistral Small 24B",     "params_b": 23.572,  "layers": 40, "kv_heads": 8,  "head_dim": 128},
+  {"name": "Qwen3 30B-A3B (MoE)",   "params_b": 30.532,  "layers": 48, "kv_heads": 4,  "head_dim": 128, "active_b": 3.3},
+  {"name": "Qwen3 32B",             "params_b": 32.762,  "layers": 64, "kv_heads": 8,  "head_dim": 128},
+  {"name": "Llama 3.3 70B",         "params_b": 70.554,  "layers": 80, "kv_heads": 8,  "head_dim": 128},
+  {"name": "gpt-oss 120B (MoE)",    "params_b": 116.829, "layers": 36, "kv_heads": 8,  "head_dim": 64,  "active_b": 5.1, "fixed_size_gb": 63.39},
+  {"name": "Qwen3 235B-A22B (MoE)", "params_b": 235.094, "layers": 94, "kv_heads": 4,  "head_dim": 128, "active_b": 22}
+]
