@@ -6,7 +6,7 @@
 
 ## 單一執行檔（不需要 Python）
 
-從 [Releases](https://github.com/marktsai0316/PcAiCapDetecter/releases/latest) 下載：
+從 [Releases](https://github.com/marktsai0316/PcAiCapDetector/releases/latest) 下載：
 
 - Windows 10/11 64 位元：雙擊 `pcaicap-windows-x64.exe`，完成後會自動開啟 HTML 報告
 - Linux x86_64（glibc）：`chmod +x pcaicap-linux-x64 && ./pcaicap-linux-x64`
